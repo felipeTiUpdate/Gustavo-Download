@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+*.pyc
+node_modules/
+*.log
+*.sqlite
+*.db
+*.db-journal
+
+# local configs
+.env
+
+# OS
+.DS_Store
+Thumbs.db

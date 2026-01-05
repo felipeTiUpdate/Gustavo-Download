@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard AUVO - Consulta de Tarefas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-database"></i>
+                <h2>AUVO DB</h2>
+            </div>
+            <div class="db-info">
+                <p><i class="fas fa-hdd"></i> auvo.db</p>
+                <p class="status connected"><i class="fas fa-circle"></i> Conectado</p>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <div class="menu-section">
+                <h3><i class="fas fa-search"></i> Buscas</h3>
+                <button class="menu-btn active" data-section="search-taskid">
+                    <i class="fas fa-hashtag"></i> Por TaskID
+                </button>
+                <button class="menu-btn" data-section="search-date">
+                    <i class="fas fa-calendar-alt"></i> Por Data
+                </button>
+                <button class="menu-btn" data-section="search-user">
+                    <i class="fas fa-user"></i> Por Usuário
+                </button>
+                <button class="menu-btn" data-section="search-status">
+                    <i class="fas fa-flag"></i> Por Status
+                </button>
+            </div>
+            
+            <div class="menu-section">
+                <h3><i class="fas fa-chart-bar"></i> Análise</h3>
+                <button class="menu-btn" data-section="stats">
+                    <i class="fas fa-chart-pie"></i> Estatísticas
+                </button>
+                <button class="menu-btn" data-section="tables">
+                    <i class="fas fa-table"></i> Tabelas
+                </button>
+                <button class="menu-btn" data-section="export">
+                    <i class="fas fa-file-export"></i> Exportar
+                </button>
+            </div>
+            
+            <div class="menu-section">
+                <h3><i class="fas fa-cogs"></i> Configurações</h3>
+                <button class="menu-btn" data-section="settings">
+                    <i class="fas fa-sliders-h"></i> Configurações
+                </button>
+                <button class="menu-btn" id="reconnect-btn">
+                    <i class="fas fa-sync-alt"></i> Reconectar
+                </button>
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="server-status">
+                <div class="status-indicator"></div>
+                <span>Servidor Online</span>
+            </div>
+            <p class="version">v1.0.0</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>Dashboard de Consulta</h1>
+                <p class="subtitle">Sistema de gerenciamento e consulta de banco de dados AUVO</p>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="global-search" placeholder="Busca global...">
+                </div>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Administrador</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <div class="content-sections">
+            <!-- Seção: Busca por TaskID -->
+            <section id="search-taskid" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-hashtag"></i> Buscar por TaskID</h2>
+                    <p>Encontre tarefas específicas pelo seu ID único</p>
+                </div>
+                
+                <div class="card search-card">
+                    <div class="card-header">
+                        <h3>Consulta Rápida</h3>
+                        <div class="card-actions">
+                            <button class="btn-icon" title="Histórico"><i class="fas fa-history"></i></button>
+                            <button class="btn-icon" title="Ajuda"><i class="fas fa-question-circle"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="taskid-input"><i class="fas fa-key"></i> TaskID</label>
+                            <div class="input-with-button">
+                                <input type="number" id="taskid-input" placeholder="Ex: 211370" min="1">
+                                <button id="search-taskid-btn" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+                            <p class="form-hint">Digite o ID numérico da tarefa que deseja consultar</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-filter"></i> Filtros Avançados</label>
+                            <div class="advanced-filters">
+                                <div class="filter-item">
+                                    <input type="checkbox" id="show-details" checked>
+                                    <label for="show-details">Mostrar detalhes completos</label>
+                                </div>
+                                <div class="filter-item">
+                                    <input type="checkbox" id="related-data" checked>
+                                    <label for="related-data">Incluir dados relacionados</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-container">
+                    <div class="results-header">
+                        <h3>Resultados</h3>
+                        <div class="results-count">
+                            <span id="taskid-results-count">0</span> resultados encontrados
+                        </div>
+                    </div>
+                    
+                    <div id="taskid-results" class="results-table-container">
+                        <div class="no-results">
+                            <i class="fas fa-search fa-2x"></i>
+                            <p>Nenhuma busca realizada. Digite um TaskID e clique em "Buscar"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção: Busca por Data -->
+            <section id="search-date" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-alt"></i> Buscar por Data</h2>
+                    <p>Filtre tarefas por intervalo de datas</p>
+                </div>
+                
+                <div class="card search-card">
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="date-start"><i class="fas fa-calendar-plus"></i> Data Inicial</label>
+                                <input type="date" id="date-start">
+                            </div>
+                            <div class="form-group">
+                                <label for="date-end"><i class="fas fa-calendar-minus"></i> Data Final</label>
+                                <input type="date" id="date-end">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date-table"><i class="fas fa-table"></i> Tabela (opcional)</label>
+                            <select id="date-table">
+                                <option value="">Todas as tabelas</option>
+                                <!-- Opções serão preenchidas via JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="search-date-btn" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Buscar por Data
+                            </button>
+                            <button id="reset-date-btn" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="date-results" class="results-container">
+                    <!-- Resultados serão inseridos aqui -->
+                </div>
+            </section>
+
+            <!-- Seção: Busca por Usuário -->
+            <section id="search-user" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user"></i> Buscar por Usuário</h2>
+                    <p>Encontre tarefas associadas a usuários específicos</p>
+                </div>
+                
+                <div class="card search-card">
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="user-id"><i class="fas fa-id-card"></i> ID do Usuário</label>
+                                <input type="number" id="user-id" placeholder="Ex: 211370">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-name"><i class="fas fa-signature"></i> Nome do Usuário</label>
+                                <input type="text" id="user-name" placeholder="Ex: snow refrigerator">
+                            </div>
+                        </div>
+                        
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Preencha pelo menos um dos campos
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="search-user-btn" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Buscar por Usuário
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="user-results" class="results-container">
+                    <!-- Resultados serão inseridos aqui -->
+                </div>
+            </section>
+
+            <!-- Seção: Busca por Status -->
+            <section id="search-status" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-flag"></i> Buscar por Status</h2>
+                    <p>Filtre tarefas pelo status atual</p>
+                </div>
+                
+                <div class="card search-card">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="status-input"><i class="fas fa-tags"></i> Status</label>
+                            <div class="input-with-button">
+                                <input type="text" id="status-input" placeholder="Ex: 5 ou 'concluído'">
+                                <button id="search-status-btn" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="status-presets">
+                            <h4>Status comuns:</h4>
+                            <div class="preset-buttons">
+                                <button class="btn-preset" data-status="1">1 - Pendente</button>
+                                <button class="btn-preset" data-status="2">2 - Em Andamento</button>
+                                <button class="btn-preset" data-status="3">3 - Revisão</button>
+                                <button class="btn-preset" data-status="4">4 - Concluído</button>
+                                <button class="btn-preset" data-status="5">5 - Fechado</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="status-results" class="results-container">
+                    <!-- Resultados serão inseridos aqui -->
+                </div>
+            </section>
+
+            <!-- Seção: Estatísticas -->
+            <section id="stats" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-pie"></i> Estatísticas do Banco</h2>
+                    <p>Visão geral e métricas do banco de dados</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-table"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="table-count">--</h3>
+                            <p>Tabelas</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="total-records">--</h3>
+                            <p>Registros Totais</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-hashtag"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="taskid-tables">--</h3>
+                            <p>Tabelas com TaskID</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="date-columns">--</h3>
+                            <p>Colunas de Data</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Distribuição por Tabela</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="table-distribution">
+                            <p class="loading-text">Carregando dados das tabelas...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Últimas Consultas</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="recent-queries">
+                            <p>Nenhuma consulta realizada ainda.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção: Tabelas -->
+            <section id="tables" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-table"></i> Estrutura das Tabelas</h2>
+                    <p>Explore a estrutura completa do banco de dados</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Lista de Tabelas</h3>
+                        <div class="card-actions">
+                            <button id="refresh-tables" class="btn-icon" title="Atualizar">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="tables-list" class="tables-container">
+                            <!-- Lista de tabelas será inserida aqui -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção: Exportar -->
+            <section id="export" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-export"></i> Exportar Dados</h2>
+                    <p>Exporte resultados de consulta para diferentes formatos</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="export-format"><i class="fas fa-file-code"></i> Formato</label>
+                            <select id="export-format">
+                                <option value="json">JSON</option>
+                                <option value="csv">CSV</option>
+                                <option value="excel">Excel</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="export-filename"><i class="fas fa-file-signature"></i> Nome do Arquivo</label>
+                            <input type="text" id="export-filename" placeholder="resultados_consulta">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-filter"></i> Dados para Exportar</label>
+                            <div class="export-options">
+                                <div class="option-item">
+                                    <input type="radio" id="export-last" name="export-data" checked>
+                                    <label for="export-last">Últimos resultados da busca</label>
+                                </div>
+                                <div class="option-item">
+                                    <input type="radio" id="export-custom" name="export-data">
+                                    <label for="export-custom">Consulta personalizada</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="export-btn" class="btn btn-success">
+                                <i class="fas fa-download"></i> Exportar Dados
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Histórico de Exportações</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="export-history">
+                            <p>Nenhuma exportação realizada ainda.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção: Configurações -->
+            <section id="settings" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cogs"></i> Configurações</h2>
+                    <p>Personalize o comportamento do sistema</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="db-path"><i class="fas fa-folder-open"></i> Caminho do Banco</label>
+                            <input type="text" id="db-path" value="auvo.db" readonly>
+                            <button id="change-db-btn" class="btn btn-secondary btn-small">
+                                <i class="fas fa-folder-open"></i> Alterar
+                            </button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-sliders-h"></i> Configurações de Exibição</label>
+                            <div class="settings-options">
+                                <div class="option-item">
+                                    <input type="checkbox" id="dark-mode" checked>
+                                    <label for="dark-mode">Modo Escuro</label>
+                                </div>
+                                <div class="option-item">
+                                    <input type="checkbox" id="show-hints" checked>
+                                    <label for="show-hints">Mostrar dicas</label>
+                                </div>
+                                <div class="option-item">
+                                    <input type="checkbox" id="auto-refresh" checked>
+                                    <label for="auto-refresh">Atualização automática</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="results-limit"><i class="fas fa-list-ol"></i> Limite de Resultados</label>
+                            <select id="results-limit">
+                                <option value="10">10 resultados</option>
+                                <option value="25" selected>25 resultados</option>
+                                <option value="50">50 resultados</option>
+                                <option value="100">100 resultados</option>
+                                <option value="0">Todos os resultados</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="save-settings" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Configurações
+                            </button>
+                            <button id="reset-settings" class="btn btn-secondary">
+                                <i class="fas fa-undo"></i> Restaurar Padrões
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-left">
+                <p><i class="fas fa-server"></i> Sistema de Consulta AUVO DB</p>
+                <p class="footer-info">Conectado desde: <span id="connection-time">--:--:--</span></p>
+            </div>
+            <div class="footer-right">
+                <p>Desenvolvido com <i class="fas fa-heart"></i> para gerenciamento de tarefas</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loading-modal" class="modal">
+        <div class="modal-content loading-modal">
+            <div class="spinner"></div>
+            <h3>Processando consulta...</h3>
+            <p id="loading-message">Por favor, aguarde</p>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="results-modal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3>Detalhes Completos</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre id="modal-content"></pre>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="close-modal-btn">Fechar</button>
+                <button class="btn btn-primary" id="copy-modal-btn">
+                    <i class="fas fa-copy"></i> Copiar JSON
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
